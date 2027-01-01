@@ -61,7 +61,16 @@ jobs:
             "build-tools;36.0.0" \
             "ndk;27.2.12479018" \
             "cmake;3.22.1"
+          # sdkmanager may close stdin as soon as all licenses are accepted.
+          # With pipefail, the resulting SIGPIPE from `yes` must not fail the job.
+          set +e
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          license_status=${PIPESTATUS[1]}
+          set -e
+          if [ "$license_status" -ne 0 ]; then
+            echo "sdkmanager --licenses failed with exit code $license_status"
+            exit "$license_status"
+          fi
 
       - name: Configure Gradle memory for GitHub runner
         run: |

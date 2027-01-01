@@ -6,7 +6,10 @@ import static org.telegram.messenger.AndroidUtilities.lerp;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Shader;
 import android.graphics.Path;
 import android.view.MotionEvent;
 import android.view.View;
@@ -321,22 +324,44 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
-        if (drawCustomSelector) {
-            final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
-            final float sWidth = getInterpolatedWidthByX(x, this);
-            final float sHeight = getHeight() - getPaddingTop() - getPaddingBottom();
+        final float selectorX = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
+        final float selectorWidth = getInterpolatedWidthByX(selectorX, this);
+        final float selectorHeight = getHeight() - getPaddingTop() - getPaddingBottom();
+        final float selectorInset = dp(2);
+        final float selectorLeft = selectorX - selectorWidth / 2f + selectorInset;
+        final float selectorRight = selectorX + selectorWidth / 2f - selectorInset;
+        final float selectorTop = (getHeight() - selectorHeight) / 2f + selectorInset;
+        final float selectorBottom = (getHeight() + selectorHeight) / 2f - selectorInset;
+        final float selectorRadius = Math.max(0, (selectorBottom - selectorTop) / 2f);
 
-            canvas.drawRoundRect(
-                    x - sWidth / 2f, (getHeight() - sHeight) / 2f,
-                    x + sWidth / 2f, (getHeight() + sHeight) / 2f,
-                    sHeight / 2f, sHeight / 2f, selectorPaint);
+        if (drawCustomSelector && selectorRight > selectorLeft && selectorBottom > selectorTop) {
+            selectorPaint.setColor(Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), 0.16f));
+            selectorHighlightPaint.setShader(new LinearGradient(
+                    0, selectorTop, 0, selectorBottom,
+                    new int[] { Theme.multAlpha(Color.WHITE, 0.24f), Theme.multAlpha(Color.WHITE, 0.035f), Theme.multAlpha(Color.WHITE, 0.075f) },
+                    new float[] { 0f, 0.58f, 1f },
+                    Shader.TileMode.CLAMP
+            ));
+            canvas.drawRoundRect(selectorLeft, selectorTop, selectorRight, selectorBottom, selectorRadius, selectorRadius, selectorPaint);
+            canvas.drawRoundRect(selectorLeft, selectorTop, selectorRight, selectorBottom, selectorRadius, selectorRadius, selectorHighlightPaint);
         }
 
         super.dispatchDraw(canvas);
+
+        if (drawCustomSelector && selectorRight > selectorLeft && selectorBottom > selectorTop) {
+            selectorStrokePaint.setColor(Theme.multAlpha(Color.WHITE, 0.34f));
+            canvas.drawRoundRect(selectorLeft, selectorTop, selectorRight, selectorBottom, selectorRadius, selectorRadius, selectorStrokePaint);
+        }
     }
 
 
     final Paint selectorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    final Paint selectorHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    final Paint selectorStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    {
+        selectorStrokePaint.setStyle(Paint.Style.STROKE);
+        selectorStrokePaint.setStrokeWidth(dp(0.8f));
+    }
     final SpringAnimation scaleX = new SpringAnimation(this, DynamicAnimation.SCALE_X, 1f);
     final SpringAnimation scaleY = new SpringAnimation(this, DynamicAnimation.SCALE_Y, 1f);
 

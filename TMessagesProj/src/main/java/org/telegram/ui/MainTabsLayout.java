@@ -604,6 +604,9 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
 
     private void checkPivot(View view, float x, float y) {
+        if (view == null) {
+            return;
+        }
         float w = view.getWidth();
         float h = view.getHeight();
 

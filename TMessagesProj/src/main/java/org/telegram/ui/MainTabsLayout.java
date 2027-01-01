@@ -719,7 +719,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
         lastLongSelectedView = null;
         directDragEligible = false;
         invalidate();
-        longTouchEnd();
+        animatorIsScaled.setValue(false, true);
     }
 
     @Override

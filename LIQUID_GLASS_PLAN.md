@@ -47,5 +47,6 @@ Relevant existing foundations:
 - Drag interaction: implemented a direct horizontal-drag path after Android touch slop; the dock stays fixed and the selector follows the finger, then activates the tab on release. Existing long-press handling remains available.
 - Selector appearance: added a translucent layered fill, a vertical highlight gradient and a fine light rim; the gradient shader is cached rather than recreated on every draw.
 - Dialog list search/filter pills: slightly refined the glass capsule radius and inset spacing for a softer, more consistent shape.
+- Dialog list separators: reduced divider opacity while preserving the existing inset/full-width rules and restoring the shared paint alpha after drawing; this keeps row separation subtle without changing row layout or interaction.
 - Verification: source was re-fetched from the development branch and the expected gesture/selector changes were confirmed present. No GitHub Actions run was associated with the latest commit; compilation and device testing remain outstanding.
 - Build status: not yet verified in this environment.

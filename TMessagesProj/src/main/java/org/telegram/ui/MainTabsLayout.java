@@ -336,12 +336,15 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
         if (drawCustomSelector && selectorRight > selectorLeft && selectorBottom > selectorTop) {
             selectorPaint.setColor(Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), 0.16f));
-            selectorHighlightPaint.setShader(new LinearGradient(
-                    0, selectorTop, 0, selectorBottom,
-                    new int[] { Theme.multAlpha(Color.WHITE, 0.24f), Theme.multAlpha(Color.WHITE, 0.035f), Theme.multAlpha(Color.WHITE, 0.075f) },
-                    new float[] { 0f, 0.58f, 1f },
-                    Shader.TileMode.CLAMP
-            ));
+            if (selectorShaderHeight != getHeight()) {
+                selectorShaderHeight = getHeight();
+                selectorHighlightPaint.setShader(new LinearGradient(
+                        0, selectorTop, 0, selectorBottom,
+                        new int[] { Theme.multAlpha(Color.WHITE, 0.24f), Theme.multAlpha(Color.WHITE, 0.035f), Theme.multAlpha(Color.WHITE, 0.075f) },
+                        new float[] { 0f, 0.58f, 1f },
+                        Shader.TileMode.CLAMP
+                ));
+            }
             canvas.drawRoundRect(selectorLeft, selectorTop, selectorRight, selectorBottom, selectorRadius, selectorRadius, selectorPaint);
             canvas.drawRoundRect(selectorLeft, selectorTop, selectorRight, selectorBottom, selectorRadius, selectorRadius, selectorHighlightPaint);
         }
@@ -357,6 +360,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     final Paint selectorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     final Paint selectorHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private int selectorShaderHeight = -1;
     final Paint selectorStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     {
         selectorStrokePaint.setStyle(Paint.Style.STROKE);

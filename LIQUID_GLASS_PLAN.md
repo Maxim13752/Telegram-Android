@@ -25,7 +25,7 @@ Relevant existing foundations:
 ## Work phases
 
 1. **Foundation:** establish this redesign branch, document the visual system, and verify the existing glass implementation and build requirements.
-2. **Navigation and top bars:** refine the bottom dock, selected-tab capsule, action bars, back/menu controls and scroll behavior. Replace the current long-press-only capsule movement with direct drag recognition after a small horizontal touch slop, while preserving ordinary taps and child click behavior.
+2. **Navigation and top bars:** refine the bottom dock, selected-tab capsule, action bars, back/menu controls and scroll behavior. Add direct drag recognition after a small horizontal touch slop, while retaining the existing hold-and-drag path and ordinary taps.
 3. **Chats and lists:** apply consistent translucent surfaces, separators, selection states, context menus and search.
 4. **Conversation screen:** redesign message bubbles, composer, attachment panel, reactions and call controls without changing message behavior.
 5. **Dialogs and secondary screens:** bring settings, profiles, media viewer, calls and sheets into the same visual language.
@@ -44,5 +44,7 @@ Relevant existing foundations:
 
 - Redesign branch: `liquid-glass-redesign`
 - Initial source inspection: existing glass navigation, action-bar and rendering infrastructure confirmed.
-- Drag interaction requirement recorded: dock fixed; only the glass selection capsule follows the finger across the whole dock and commits the tab on release. Current upstream implementation has a long-press-driven capsule move, so gesture handling still needs refinement for immediate drag.
+- Drag interaction: implemented a direct horizontal-drag path after Android touch slop; the dock stays fixed and the selector follows the finger, then activates the tab on release. Existing long-press handling remains available.
+- Selector appearance: added a translucent layered fill, a vertical highlight gradient and a fine light rim; the gradient shader is cached rather than recreated on every draw.
+- Verification: source was re-fetched from the development branch and the expected gesture/selector changes were confirmed present. No GitHub Actions run was associated with the latest commit; compilation and device testing remain outstanding.
 - Build status: not yet verified in this environment.

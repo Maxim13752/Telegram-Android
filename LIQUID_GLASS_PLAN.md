@@ -7,6 +7,7 @@ This branch is a visual redesign of the Telegram Android client inspired by the 
 - Adaptive light and dark appearance, following the active Android theme.
 - Translucent, layered surfaces with restrained blur, subtle highlights, edge rims and realistic depth.
 - Floating navigation and compact glass controls with consistent corner radii and spacing.
+- **Direct draggable selection capsule:** the bottom dock itself stays fixed; only the selected glass capsule moves. A horizontal finger drag can begin across the dock (including over an icon or label), the capsule tracks the finger continuously, and release selects the tab beneath it. Clamp movement to visible tab centers and spring-settle on the selected tab. A normal tap must remain a normal tap; do not require a long press to begin dragging.
 - Clear typography, readable contrast and accessible touch targets.
 - Motion that is fluid but restrained; respect Android reduced-motion and performance constraints.
 - Graceful fallbacks on devices where real-time blur or advanced rendering is unavailable.
@@ -24,7 +25,7 @@ Relevant existing foundations:
 ## Work phases
 
 1. **Foundation:** establish this redesign branch, document the visual system, and verify the existing glass implementation and build requirements.
-2. **Navigation and top bars:** refine the bottom dock, selected-tab capsule, action bars, back/menu controls and scroll behavior.
+2. **Navigation and top bars:** refine the bottom dock, selected-tab capsule, action bars, back/menu controls and scroll behavior. Replace the current long-press-only capsule movement with direct drag recognition after a small horizontal touch slop, while preserving ordinary taps and child click behavior.
 3. **Chats and lists:** apply consistent translucent surfaces, separators, selection states, context menus and search.
 4. **Conversation screen:** redesign message bubbles, composer, attachment panel, reactions and call controls without changing message behavior.
 5. **Dialogs and secondary screens:** bring settings, profiles, media viewer, calls and sheets into the same visual language.
@@ -43,4 +44,5 @@ Relevant existing foundations:
 
 - Redesign branch: `liquid-glass-redesign`
 - Initial source inspection: existing glass navigation, action-bar and rendering infrastructure confirmed.
+- Drag interaction requirement recorded: dock fixed; only the glass selection capsule follows the finger across the whole dock and commits the tab on release. Current upstream implementation has a long-press-driven capsule move, so gesture handling still needs refinement for immediate drag.
 - Build status: not yet verified in this environment.

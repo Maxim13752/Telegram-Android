@@ -539,7 +539,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             }
             lastLongSelectedView = null;
             invalidate();
-            longTouchEnd();
+            animatorIsScaled.setValue(false, true);
         }
 
         @Override
@@ -674,7 +674,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
                 setSkipDrawSelector(true);
                 checkPivot(findChildUnder(this, directDownX, directDownY), directDownX, directDownY);
                 checkLongMove(directDownX, directDownY, true, false);
-                longTouchStart();
+                animatorIsScaled.setValue(true, true);
                 checkLongMove(ev.getX(), ev.getY(), false, false);
                 return true;
             }

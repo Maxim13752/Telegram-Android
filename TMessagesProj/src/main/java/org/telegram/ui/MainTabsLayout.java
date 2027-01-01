@@ -11,6 +11,7 @@ import android.graphics.Path;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewConfiguration;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -383,6 +384,11 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
     private float animatedLongSelectedViewOffsetX;
 
     private boolean isInLongPress;
+    private boolean isDirectDrag;
+    private boolean directDragEligible;
+    private float directDownX;
+    private float directDownY;
+    private int touchSlop;
     private float lastLongSelectedViewCenterX;
     private float lastLongSelectedViewWidth;
     private View lastLongSelectedView;
@@ -413,9 +419,6 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
                 animatedLongSelectedViewCenterX = selected.getX() + selected.getWidth() / 2f;
                 animatedLongSelectedViewOffsetX = animatedLongSelectedViewCenterX - x;
                 selectedTabPositionOffsetX.animateToFinalPosition(0);
-                if (selected != found && found != null) {
-                    found.performClick();
-                }
             }
             selectedTabPositionX.cancel();
         }
@@ -615,8 +618,83 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
     }
 
     @Override
+    public boolean onInterceptTouchEvent(MotionEvent ev) {
+        final int action = ev.getActionMasked();
+        if (touchSlop == 0) {
+            touchSlop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
+        }
+
+        if (action == MotionEvent.ACTION_DOWN) {
+            directDownX = ev.getX();
+            directDownY = ev.getY();
+            directDragEligible = findChildUnder(this, directDownX, directDownY) != null;
+            isDirectDrag = false;
+            return false;
+        }
+
+        if (action == MotionEvent.ACTION_MOVE && directDragEligible && !isDirectDrag) {
+            float dx = ev.getX() - directDownX;
+            float dy = ev.getY() - directDownY;
+            if (Math.abs(dx) > touchSlop && Math.abs(dx) > Math.abs(dy) * 1.15f) {
+                isDirectDrag = true;
+                isInLongPress = true;
+                AndroidUtilities.cancelRunOnUIThread(restoreDrawSelector);
+                setSkipDrawSelector(true);
+                checkPivot(findChildUnder(this, directDownX, directDownY), directDownX, directDownY);
+                checkLongMove(directDownX, directDownY, true, false);
+                longTouchStart();
+                checkLongMove(ev.getX(), ev.getY(), false, false);
+                return true;
+            }
+        }
+
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            directDragEligible = false;
+        }
+        return isDirectDrag;
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (isDirectDrag) {
+            final int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_MOVE) {
+                View under = findNearestVisibleChildByX(event.getX(), this);
+                if (under != null) checkPivot(under, event.getX() - under.getLeft(), event.getY() - under.getTop());
+                checkLongMove(event.getX(), event.getY(), false, false);
+                return true;
+            } else if (action == MotionEvent.ACTION_UP) {
+                checkLongMove(event.getX(), event.getY(), false, true);
+                finishDirectDrag(true);
+                return true;
+            } else if (action == MotionEvent.ACTION_CANCEL) {
+                checkLongMove(event.getX(), event.getY(), false, true);
+                finishDirectDrag(false);
+                return true;
+            }
+            return true;
+        }
+        return super.onTouchEvent(event);
+    }
+
+    private void finishDirectDrag(boolean performClick) {
+        isDirectDrag = false;
+        isInLongPress = false;
+        AndroidUtilities.runOnUIThread(restoreDrawSelector, 450);
+        if (performClick && lastLongSelectedView != null) {
+            lastLongSelectedView.performClick();
+        }
+        lastLongSelectedView = null;
+        directDragEligible = false;
+        invalidate();
+        longTouchEnd();
+    }
+
+    @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        clickHelper.onTouchEvent(this, ev);
+        if (!isDirectDrag) {
+            clickHelper.onTouchEvent(this, ev);
+        }
         return super.dispatchTouchEvent(ev);
     }
 
